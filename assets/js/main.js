@@ -1,6 +1,6 @@
 /**
  * AUTO – main site script
- * Header scroll state, mobile navigation and FAQ accordion.
+ * Header scroll state, mobile navigation, FAQ accordion, list filters and form helpers.
  */
 (function () {
   "use strict";
@@ -77,6 +77,61 @@
     button.addEventListener('click', toggle);
     const icon = item.querySelector('.faq-toggle');
     if (icon) icon.addEventListener('click', toggle);
+  });
+
+  /**
+   * Live filter for lists/tables: <input data-filter-target="#list"> filters
+   * that element's [data-filter-item] children by their text.
+   */
+  document.querySelectorAll('[data-filter-target]').forEach((input) => {
+    const container = document.querySelector(input.dataset.filterTarget);
+    if (!container) return;
+    const items = Array.from(container.querySelectorAll('[data-filter-item]'));
+    const scope = input.closest('section') || document;
+    const count = scope.querySelector('[data-filter-count]');
+    const empty = scope.querySelector('[data-filter-empty]');
+    const noun = (count && count.dataset.filterNoun) || 'shown';
+    const update = () => {
+      // Every word must appear somewhere in the item ("chicago claims", "TX hearing").
+      const terms = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      items.forEach((item) => {
+        const text = item.textContent.toLowerCase();
+        const match = terms.every((t) => text.includes(t));
+        item.hidden = !match;
+        if (match) shown++;
+      });
+      if (count) {
+        count.textContent = terms.length ? `${shown} of ${items.length} ${noun}` : (count.dataset.filterNoun ? `${items.length} ${noun}` : '');
+      }
+      if (empty) empty.hidden = shown > 0;
+    };
+    input.addEventListener('input', update);
+    scope.querySelectorAll('[data-filter-clear]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        input.value = '';
+        update();
+        input.focus();
+      });
+    });
+  });
+
+  /**
+   * Preselect a form field from the URL, e.g. /contact/?topic=membership
+   */
+  const params = new URLSearchParams(window.location.search);
+  document.querySelectorAll('[data-prefill-param]').forEach((field) => {
+    const value = params.get(field.dataset.prefillParam);
+    if (value && Array.from(field.options || []).some((o) => o.value === value)) {
+      field.value = value;
+    }
+  });
+
+  /**
+   * Forms without a configured endpoint (see _config.yml `forms`) never submit
+   */
+  document.querySelectorAll('form[data-form-pending]').forEach((form) => {
+    form.addEventListener('submit', (e) => e.preventDefault());
   });
 
 })();
