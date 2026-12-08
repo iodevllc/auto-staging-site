@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="540" viewBox="0 0 480 540" role="img" aria-label="Photo coming soon">
+  <rect width="480" height="540" fill="#e6ebf2"/>
+  <g fill="#b8c3d3">
+    <circle cx="240" cy="200" r="78"/>
+    <path d="M90 470c0-90 67-150 150-150s150 60 150 150v70H90z"/>
+  </g>
+  <rect x="120" y="440" width="240" height="44" rx="22" fill="#ffffff" fill-opacity="0.85"/>
+  <text x="240" y="469" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="600" letter-spacing="1.5" fill="#5b6b82">PHOTO COMING SOON</text>
+</svg>
