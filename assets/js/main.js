@@ -1,6 +1,6 @@
 /**
  * AUTO – main site script
- * Header scroll state, mobile navigation, FAQ accordion, list filters and form helpers.
+ * Header scroll state, mobile navigation, FAQ accordion, logo strip and form helpers.
  */
 (function () {
   "use strict";
@@ -80,39 +80,18 @@
   });
 
   /**
-   * Live filter for lists/tables: <input data-filter-target="#list"> filters
-   * that element's [data-filter-item] children by their text.
+   * Pause/play button for scrolling logo strips ([data-marquee])
    */
-  document.querySelectorAll('[data-filter-target]').forEach((input) => {
-    const container = document.querySelector(input.dataset.filterTarget);
-    if (!container) return;
-    const items = Array.from(container.querySelectorAll('[data-filter-item]'));
-    const scope = input.closest('section') || document;
-    const count = scope.querySelector('[data-filter-count]');
-    const empty = scope.querySelector('[data-filter-empty]');
-    const noun = (count && count.dataset.filterNoun) || 'shown';
-    const update = () => {
-      // Every word must appear somewhere in the item ("chicago claims", "TX hearing").
-      const terms = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-      let shown = 0;
-      items.forEach((item) => {
-        const text = item.textContent.toLowerCase();
-        const match = terms.every((t) => text.includes(t));
-        item.hidden = !match;
-        if (match) shown++;
-      });
-      if (count) {
-        count.textContent = terms.length ? `${shown} of ${items.length} ${noun}` : (count.dataset.filterNoun ? `${items.length} ${noun}` : '');
-      }
-      if (empty) empty.hidden = shown > 0;
-    };
-    input.addEventListener('input', update);
-    scope.querySelectorAll('[data-filter-clear]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        input.value = '';
-        update();
-        input.focus();
-      });
+  document.querySelectorAll('[data-marquee]').forEach((marquee) => {
+    const btn = marquee.querySelector('[data-marquee-toggle]');
+    if (!btn) return;
+    const icon = btn.querySelector('i');
+    const label = btn.querySelector('.visually-hidden');
+    btn.addEventListener('click', () => {
+      const paused = marquee.classList.toggle('is-paused');
+      btn.setAttribute('aria-pressed', String(paused));
+      icon.className = paused ? 'bi bi-play-fill' : 'bi bi-pause-fill';
+      label.textContent = paused ? 'Play scrolling logos' : 'Pause scrolling logos';
     });
   });
 
